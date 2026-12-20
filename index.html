@@ -96,7 +96,7 @@ select.inp{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns
   <button class="auth-btn" onclick="doSignIn()"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>Sign in with Google</button>
 </div>
 <div class="app" id="mainApp" style="display:none;">
-  <div class="hdr"><h1>LiftOS <span style="font-size:.55rem;font-weight:600;color:var(--tx3);vertical-align:super;">v4.74</span></h1><div style="display:flex;align-items:center;gap:8px;"><span id="syncSt"><span class="sync-dot on"></span></span><div class="bdg" id="hb" onclick="showUserMenu()">—</div></div></div>
+  <div class="hdr"><h1>LiftOS <span style="font-size:.55rem;font-weight:600;color:var(--tx3);vertical-align:super;">v4.75</span></h1><div style="display:flex;align-items:center;gap:8px;"><span id="syncSt"><span class="sync-dot on"></span></span><div class="bdg" id="hb" onclick="showUserMenu()">—</div></div></div>
   <div id="trainV" class="vw a"><div id="calArea"></div><div id="mobArea"></div><div id="sessArea"></div></div>
   <div id="histV" class="vw"><div class="cd"><h3>Training Log</h3><div id="histList"></div></div></div>
   <div id="prsV" class="vw"><div class="cd"><h3>Estimated 1RMs</h3><div id="e1l"></div></div><div class="cd"><h3>Recent Sessions</h3><div id="sH"></div></div></div>
@@ -128,7 +128,7 @@ function cE1(w,r,p){const pc=rPct(r,p);return pc>0?Math.round(w/pc):w;}
 
 // Inversely correlated RPE
 function exRpeFor(wkRpe,type){
-  if(type==='iso')return 0;
+  if(type==='iso'||type==='plyo'||type==='core')return 0;
   if(type==='pri')return wkRpe;
   if(wkRpe<=5)return 5;
   const t={7:{sec:8,acc:8.5},8:{sec:8,acc:8},9:{sec:7.5,acc:7.5}};
@@ -278,7 +278,74 @@ const EVERYDAY_ATHLETE_3=[
     {id:'abwheel',name:'Ab Wheel Rollout',s:3,r:10,type:'iso',rest:60}
   ]}
 ];
+// ===== REBUILD · 4 DAYS, ONE PRIMARY =====
+// Knee-rehab phase: no bilateral knee-dominant lifting. Each day = power opener → one primary lift
+// (top set on RPE_WAVE) → core block (weak points / balance, run as a circuit) → themed conditioning
+// generated from the session screen (COND_THEMES). Jumps on days 1 and 3 only; throws on 2 and 4.
+const REBUILD=[
+  {id:'rb_dl',name:'Day 1 · Deadlift',cond:'dl',exercises:[
+    {id:'boxjump',name:'Box Jump',s:5,r:3,type:'plyo',rest:60,note:'Step down every rep. Max intent, quiet landing.'},
+    {id:'deadlift',name:'Deadlift',s:2,r:8,type:'pri',rest:300,topSet:{s:1,r:8},scheme:'dl',note:'Top set on the wave, back-offs on %'},
+    {id:'slrdl',name:'Single-Leg RDL',s:3,r:8,type:'core',rest:0,link:true,note:'Per leg. Slow down, hips square, foot tripod.'},
+    {id:'copenhagen',name:'Copenhagen Plank',s:3,r:25,type:'core',rest:0,link:true,note:'Seconds per side'},
+    {id:'suitcasecarry',name:'Suitcase Carry',s:3,r:30,type:'core',rest:60,note:'Seconds per side. Heavy DB/KB, ribs stacked, no lean.'}
+  ]},
+  {id:'rb_press',name:'Day 2 · Strict Press',cond:'press',exercises:[
+    {id:'mbchestpass',name:'Med-Ball Chest Pass (wall)',s:4,r:5,type:'plyo',rest:45,note:'Throw to break the wall. Upper-body power, no jumping today.'},
+    {id:'ohp',name:'Strict Press',s:3,r:6,type:'pri',rest:210,topSet:{s:1,r:5},backoffPct:70,note:'Top 5 on the wave, 3 back-offs @70%'},
+    {id:'dnsstar',name:'DNS Star',s:3,r:5,type:'core',rest:0,link:true,note:'Per side. Slow, support shoulder packed.'},
+    {id:'tgu',name:'Turkish Get-up',s:3,r:2,type:'core',rest:0,link:true,note:'Per side. DB or KB, own every position.'},
+    {id:'pallof',name:'Pallof Press (band)',s:3,r:10,type:'core',rest:60,note:'Per side. Half-kneeling, 2 s hold at lockout.'}
+  ]},
+  {id:'rb_bss',name:'Day 3 · Split Squat',cond:'bss',exercises:[
+    {id:'pogo',name:'Pogo Hops',s:3,r:15,type:'plyo',rest:45,note:'Stiff ankles, quick contacts — ankle-driven, knees barely bend'},
+    {id:'skaterbound',name:'Lateral Skater Bound',s:3,r:4,type:'plyo',rest:75,note:'Per side. Stick each landing 2 s. Shrink the distance if the knee talks.'},
+    {id:'bss',name:'Bulgarian Split Squat',s:3,r:8,type:'pri',rest:150,topSet:{s:1,r:6},backoffRpe:7,maxRpe:8.5,note:'Per leg. Top 6 on the wave (cap RPE 8.5), 3 back-offs of 8 @7'},
+    {id:'hipairplane',name:'Hip Airplane',s:3,r:5,type:'core',rest:0,link:true,note:'Per side. Hand on the rack until it is clean.'},
+    {id:'dnsglutemed',name:'DNS Side-Sit Glute Med',s:3,r:8,type:'core',rest:0,link:true,note:'Per side. Lift the hip off the knee and forearm, 2 s at the top.'},
+    {id:'slcalf',name:'Single-Leg Calf Raise',s:3,r:12,type:'core',rest:60,note:'Per leg. 2 s pause at the bottom, big-toe pressure.'}
+  ]},
+  {id:'rb_pull',name:'Day 4 · Weighted Pull-up',cond:'pull',exercises:[
+    {id:'mbslamp',name:'Med-Ball Slam',s:4,r:5,type:'plyo',rest:45,note:'Full reach, lats drive it down. No jumping today.'},
+    {id:'pullup',name:'Weighted Pull-ups',s:3,r:5,type:'pri',rest:180,topSet:{s:1,r:5},backoffRpe:7,note:'Strict. Top 5 on the wave, 3 back-offs @7'},
+    {id:'hollowhold',name:'Hollow Body Hold',s:3,r:30,type:'core',rest:0,link:true,note:'Seconds. Low back glued down.'},
+    {id:'bearcrawl',name:'Bear Crawl (slow)',s:3,r:30,type:'core',rest:0,link:true,note:'Seconds. Knees 2 in off the floor, hips quiet.'},
+    {id:'ringytw',name:'Ring Y-T Raise',s:3,r:8,type:'core',rest:60,note:'Lean back on the rings, straight arms, lower traps.'}
+  ]}
+];
+const isRbTid=tid=>/^rb_/.test(tid||'');
+// Swap library for the core block — reachable from "+ Add Exercise" in a session and in the template editor.
+const CORE_LIB=[
+  // hips / adductors / glutes
+  {id:'slrdl',name:'Single-Leg RDL (/leg)',r:8,rest:60},{id:'copenhagen',name:'Copenhagen Plank (s/side)',r:25,rest:60},
+  {id:'hipairplane',name:'Hip Airplane (/side)',r:5,rest:60},{id:'dnsglutemed',name:'DNS Side-Sit Glute Med (/side)',r:8,rest:60},
+  {id:'sideplankabd',name:'Side Plank + Hip Abduction (/side)',r:8,rest:60},{id:'slbridge',name:'Single-Leg Glute Bridge (/side)',r:10,rest:60},
+  {id:'hipabd',name:'Banded Hip Abduction (/side)',r:12,rest:60},
+  // feet / ankles
+  {id:'slcalf',name:'Single-Leg Calf Raise (/leg)',r:12,rest:60},{id:'bkcalf',name:'Bent-Knee Calf Raise (soleus)',r:15,rest:60},
+  {id:'tibraise',name:'Tibialis Raise (wall)',r:15,rest:60},{id:'slbalreach',name:'Single-Leg Balance Reach — Y (/leg)',r:5,rest:60},
+  {id:'shortfoot',name:'Short-Foot Single-Leg Stand (s/side)',r:30,rest:45},
+  // trunk — anti-rotation / anti-extension / carries
+  {id:'dnsstar',name:'DNS Star (/side)',r:5,rest:60},{id:'deadbug',name:'Dead Bug (/side)',r:8,rest:60},
+  {id:'birddog',name:'Bird Dog — slow (/side)',r:6,rest:60},{id:'pallof',name:'Pallof Press — band (/side)',r:10,rest:60},
+  {id:'bandchop',name:'Half-Kneeling Band Chop (/side)',r:10,rest:60},{id:'hollowhold',name:'Hollow Body Hold (s)',r:30,rest:60},
+  {id:'bearcrawl',name:'Bear Crawl — slow (s)',r:30,rest:60},{id:'suitcasecarry',name:'Suitcase Carry (s/side)',r:30,rest:60},
+  {id:'stohlrot',name:'Stohl Rotations (/side)',r:10,rest:60},
+  // shoulders / scapula
+  {id:'tgu',name:'Turkish Get-up (/side)',r:2,rest:75},{id:'windmill',name:'DB Windmill (/side)',r:5,rest:60},
+  {id:'waitercarry',name:'Waiter Carry — overhead (s/side)',r:30,rest:60},{id:'ringsupport',name:'Ring Support Hold (s)',r:20,rest:60},
+  {id:'ringytw',name:'Ring Y-T Raise',r:8,rest:60},{id:'scappull',name:'Scap Pull-ups',r:8,rest:60},
+  {id:'pushupplus',name:'Push-up Plus (serratus)',r:10,rest:60},{id:'bandextrot',name:'Band External Rotation (/side)',r:15,rest:45}
+];
 const isEaTid=tid=>/^ea3?_/.test(tid||'');
+const isWaveTid=tid=>isEaTid(tid)||isRbTid(tid);
+// Next session in a fixed rotation, based on the last completed session of that list.
+function rotNextTid(list){
+  const ids=list.map(t=>t.id);
+  const last=Object.values(D.sessions).filter(s=>s.completed&&ids.includes(s.templateId)).sort((a,b)=>(a.date||'').localeCompare(b.date||'')).pop();
+  if(!last)return ids[0];
+  return ids[(ids.indexOf(last.templateId)+1)%ids.length];
+}
 // Next session in the EA rotation, based on the last completed EA session of the current frequency.
 function eaNextTid(){
   const list=D.eaFreq===4?EVERYDAY_ATHLETE:EVERYDAY_ATHLETE_3;const ids=list.map(t=>t.id);
@@ -294,8 +361,9 @@ const EA_PCT={
   2:{sq:{s:3,r:7,top:7,p:[66,70.5,68,68,72,64.5]},bp:{s:2,r:7,top:7,p:[66,70.5,68,68,72,64.5]},dl:{s:2,r:7,top:7,p:[66,70.5,68,68,72,64.5]}}
 };
 // Block in force for a new EA session: alternates 1 → 2 → 1 each time a deload week is completed.
-function eaBlockNow(){
-  const ss=Object.values(D.sessions).filter(s=>s.completed&&isEaTid(s.templateId)).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+function eaBlockNow(test){
+  test=test||isEaTid;
+  const ss=Object.values(D.sessions).filter(s=>s.completed&&test(s.templateId)).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
   let deloads=0,inDl=false;
   ss.forEach(s=>{const dl=(s.rpe||7)<=5;if(dl&&!inDl)deloads++;inDl=dl;});
   return deloads%2===0?1:2;
@@ -333,7 +401,7 @@ const CROSSFIT_PREP=[
 const CF_RPE_WAVE=[7,7,8,8,8.75,6.5];
 
 function getTemplates(){
-  const base=D.mode==='ea'?(D.eaFreq===4?EVERYDAY_ATHLETE:EVERYDAY_ATHLETE_3):(D.mode==='in'?IN_SEASON:OFF_SEASON);
+  const base=D.mode==='rb'?REBUILD:D.mode==='ea'?(D.eaFreq===4?EVERYDAY_ATHLETE:EVERYDAY_ATHLETE_3):(D.mode==='in'?IN_SEASON:OFF_SEASON);
   const archived=D.archivedTemplates||[];
   const active=base.filter(t=>!archived.includes(t.id));
   const user=(D.userTemplates||[]).filter(t=>!archived.includes(t.id));
@@ -342,7 +410,7 @@ function getTemplates(){
 function getAllTemplates(){
   // All templates including archived, for history lookups
   const user=D.userTemplates||[];
-  return[...IN_SEASON,...OFF_SEASON,...EVERYDAY_ATHLETE,...EVERYDAY_ATHLETE_3,...CROSSFIT_PREP,...user];
+  return[...IN_SEASON,...OFF_SEASON,...EVERYDAY_ATHLETE,...EVERYDAY_ATHLETE_3,...REBUILD,...CROSSFIT_PREP,...user];
 }
 function findTemplate(tid){
   // Check user templates first (they may override defaults)
@@ -351,7 +419,7 @@ function findTemplate(tid){
     if(D.customTemplates?.[tid])return{...user,exercises:D.customTemplates[tid]};
     return user;
   }
-  const base=IN_SEASON.concat(OFF_SEASON).concat(EVERYDAY_ATHLETE).concat(EVERYDAY_ATHLETE_3).concat(CROSSFIT_PREP).find(t=>t.id===tid);
+  const base=IN_SEASON.concat(OFF_SEASON).concat(EVERYDAY_ATHLETE).concat(EVERYDAY_ATHLETE_3).concat(REBUILD).concat(CROSSFIT_PREP).find(t=>t.id===tid);
   if(!base)return null;
   if(D.customTemplates?.[tid]){return{...base,exercises:D.customTemplates[tid]};}
   return base;
@@ -424,10 +492,10 @@ function refreshView(){const c=document.querySelector('.vw.a');if(c){const id=c.
 // ===== RPE SUGGESTION =====
 function suggestRpe(templateId){
   // Count completed strength sessions (non-cardio) since last deload to determine wave position
-  const isEa=D.mode==='ea';
+  const isRb=D.mode==='rb';const isEa=D.mode==='ea'||isRb;
   let allStrength=Object.values(D.sessions).filter(s=>s.completed&&!s.isCardio);
   // Everyday Athlete tracks only its own sessions so the 6-week wave is self-contained
-  if(isEa)allStrength=allStrength.filter(s=>isEaTid(s.templateId));
+  if(isEa)allStrength=allStrength.filter(s=>isRb?isRbTid(s.templateId):isEaTid(s.templateId));
   allStrength.sort((a,b)=>(a.date||'').localeCompare(b.date||''));
   // Find sessions since last deload
   let sinceDeload=0;
@@ -436,7 +504,7 @@ function suggestRpe(templateId){
     sinceDeload++;
   }
   // Determine which week we're in (4 strength sessions/wk)
-  const perWeek=isEa?(D.eaFreq||3):4;
+  const perWeek=isRb?4:(isEa?(D.eaFreq||3):4);
   const wave=RPE_WAVE;
   if(isEa&&sinceDeload===0){
     // Mid-deload: keep the whole week at 5 (4 sessions), then restart the wave
@@ -489,7 +557,7 @@ function rMobility(){
 // ===== CALENDAR =====
 function rTrain(){
   const today=todayStr();
-  document.getElementById('hb').textContent=D.mode==='ea'?'ATHLETE':(D.mode==='in'?'IN-SZN':'OFF-SZN');
+  document.getElementById('hb').textContent=D.mode==='rb'?'REBUILD':D.mode==='ea'?'ATHLETE':(D.mode==='in'?'IN-SZN':'OFF-SZN');
 
   // Calendar
   const mn=['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -506,7 +574,7 @@ function rTrain(){
     const daySess=Object.keys(D.sessions).filter(k=>k.startsWith(ds+'_'));
     let dots='';
     if(daySess.length){
-      const TC={squat:'var(--bl)',bench:'var(--ac)',fsq:'var(--yl)',pbench:'var(--rd)',is_dead:'var(--bl)',is_bench:'var(--ac)',is_fsq:'var(--yl)',is_fba:'var(--rd)',is_fbb:'var(--rd)',is_fbc:'var(--rd)',cf_a:'var(--bl)',cf_b:'var(--pp)',cf_c:'var(--yl)',ea_la:'var(--bl)',ea_ua:'var(--ac)',ea_lb:'var(--yl)',ea_ub:'var(--pp)',ea3_a:'var(--bl)',ea3_b:'var(--ac)',ea3_c:'var(--yl)',cardio_lsd:'var(--gn)',cardio_short:'var(--gn)',cardio_mid:'var(--gn)',cardio_long:'var(--gn)',cardio_vo2:'var(--rd)',cardio_thr:'var(--yl)',wod:'var(--pp)'};
+      const TC={squat:'var(--bl)',bench:'var(--ac)',fsq:'var(--yl)',pbench:'var(--rd)',is_dead:'var(--bl)',is_bench:'var(--ac)',is_fsq:'var(--yl)',is_fba:'var(--rd)',is_fbb:'var(--rd)',is_fbc:'var(--rd)',cf_a:'var(--bl)',cf_b:'var(--pp)',cf_c:'var(--yl)',ea_la:'var(--bl)',ea_ua:'var(--ac)',ea_lb:'var(--yl)',ea_ub:'var(--pp)',ea3_a:'var(--bl)',ea3_b:'var(--ac)',ea3_c:'var(--yl)',rb_dl:'var(--bl)',rb_press:'var(--ac)',rb_bss:'var(--yl)',rb_pull:'var(--pp)',cardio_lsd:'var(--gn)',cardio_short:'var(--gn)',cardio_mid:'var(--gn)',cardio_long:'var(--gn)',cardio_vo2:'var(--rd)',cardio_thr:'var(--yl)',wod:'var(--pp)'};
       dots=`<div class="cal-dots">${daySess.map(k=>{
         const s=D.sessions[k];const done=s.completed;const tid=s.templateId||'';
         const col=done?(TC[tid]||'var(--gn)'):'var(--tx3)';
@@ -542,7 +610,7 @@ function rTrain(){
 
   // Template buttons
   sh+=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">`;
-  const nextTid=D.mode==='ea'?eaNextTid():null;
+  const nextTid=D.mode==='rb'?rotNextTid(REBUILD):D.mode==='ea'?eaNextTid():null;
   getTemplates().forEach(t=>{
     const sug=suggestRpe(t.id);const isNext=t.id===nextTid;
     sh+=`<div class="tmpl-btn" style="${isNext?'border-color:var(--ac);box-shadow:0 0 0 1px var(--ac);':''}" onclick="startSess('${selDate}','${t.id}',${sug})">${isNext?'<div style="font-size:.56rem;font-weight:800;letter-spacing:1.5px;color:var(--ac);">NEXT UP</div>':''}${t.name}<div style="font-size:.64rem;color:var(--tx3);margin-top:2px;">RPE ${sug}</div></div>`;
@@ -567,6 +635,7 @@ function startSess(date,tid,sugRpe){
   const tmpl=findTemplate(tid);
   D.sessions[k]={templateId:tid,name:tmpl.name,date,rpe:sugRpe,completed:false,ex:{},added:[],removed:[],setAdj:{},exOrder:[],sleep:'',nutrition:'',notes:''};
   if(isEaTid(tid))D.sessions[k].eaBlock=eaBlockNow();
+  if(isRbTid(tid))D.sessions[k].eaBlock=eaBlockNow(isRbTid);
   sv();openSess(k);
 }
 
@@ -1174,6 +1243,7 @@ function weeksSinceDeload(){
   return Math.max(0,Math.floor(days/7));
 }
 function _wodPoolBiased(prof){
+  if(prof&&prof.onlyIds)return WOD_MOVES.filter(m=>prof.onlyIds.includes(m.id)&&_wodEnabled(m.equip)&&(KNEE_CLEARED||!m.kneeHeavy)&&(!_scaled()||!m.adv)); // curated day pool — already knee-vetted, ignores the Knee toggle
   let pool=_wodPool();
   if(!prof)return pool;
   if(prof.light)pool=pool.filter(m=>!m.weighted);
@@ -1833,8 +1903,40 @@ function setBuild(k,v){
   if(k==='fmt'||k==='name'||k==='ladder')w.build[k]=v;else{const n=parseFloat(v);if(!isNaN(n)&&n>0)w.build[k]=n;}
   _buildApply(w);showWODModal(_wodDate);
 }
+// ── Strength-day conditioning (Rebuild) ───────────────────────────────────────
+// Each theme is a curated pool that feeds the day's primary lift, always paired with a machine
+// or the rope. Formats are interval-shaped (work on a clock, paid rest) so the piece trains the
+// engine — no plain AMRAP / rounds-for-time here.
+const COND_THEMES={
+  dl:{n:'Deadlift support — hinge power + midline',d:'Swings, DB/KB snatches, GHD sit-ups, toes-to-bar, hip/back extensions — with a machine every round.',
+    ids:['kbswing','dbswing','dbsnatch','kbsnatch','kbcj','dbclean','hpclean','dbrdl','mbslam','ghdsit','t2b','hkr','hipext','nordiccurl','airdyne','row','ski','du']},
+  press:{n:'Press support — overhead + pushing volume',d:'HSPU / pike, push-ups, dips, ring work, DB and barbell push press, wall walks — with a machine every round.',
+    ids:['hspu','pike','pushup','dip','ringdip','ringpu','wallwalk','shootthr','dbpp','bbpp','dbohp','pjerk','burpee','airdyne','ski','du']},
+  bss:{n:'Split-squat support — single-leg + glutes',d:'Step-ups, reverse and loaded lunges, step-overs, swings, hip extensions, carries — unilateral only, with a machine every round.',
+    ids:['stepup','rlunge','frlunge','ohlunge','dbstepover','kbswing','hipext','carry','kbcarry','airdyne','row','du']},
+  pull:{n:'Pull-up support — strict pulling volume',d:'Strict / ring pull-ups, chin-ups, ring and inverted rows, rope pulls, DB rows, knee raises — with a machine every round.',
+    ids:['strpull','pullup','chinup','ringpull','leanaway','ringrow','invrow','ropepull','dbrow','renegade','hkr','row','ski','airdyne']}
+};
+const COND_FMTS=['repamrap','intervals','e2mom','roundsrest','buyin','ascladder','station'];
+function _genThemed(th){
+  const t=COND_THEMES[th]||COND_THEMES.dl;
+  const w=_genClassic({onlyIds:t.ids},['engine'],{fmtPool:COND_FMTS});
+  if(w.moves.length<3&&w.format!=='tabata'){ // machine + one movement is too thin — add a second support movement of another pattern
+    const have=new Set(w.moves.map(m=>m.n));
+    const pats=new Set(w.moves.map(m=>(WOD_MOVES.find(x=>x.n===m.n)||{}).pat));
+    let c=_wodPoolBiased({onlyIds:t.ids}).filter(m=>m.mod!=='M'&&!m.nx&&m.unit===''&&!have.has(m.n));
+    const f=c.filter(m=>!pats.has(m.pat));if(f.length)c=f;
+    if(c.length)w.moves.push(_instForFormat(_wrp(c),w));
+  }
+  w.win=[12,20];w.autoFinisher=false;w.parts=[];
+  _attachDay(w);
+  w.focus=t.n;w.objective='Conditioning';
+  return w;
+}
+function openThemedWOD(date,th){_wodType='th_'+th;_pendingWOD=null;showWODModal(date);}
 function generateWOD(type){
   type=type||_wodType||'classic';
+  if(type.indexOf('th_')===0)return _genThemed(type.slice(3));
   if(type==='skill'){const f=_genSkill();f.noTeam=true;return _attachDay(f,false);}
   if(type==='core'){const f=_genFinisher();f.noTopup=true;f.noTeam=true;return _attachDay(f,false);}
   if(type==='oly'){const f=_genOly();f.noTeam=true;return _attachDay(f,false);}
@@ -2122,6 +2224,8 @@ function showWODModal(date){
   const types=[['classic','🎲 Classic'],['cardio','🫀 Cardio'],['recovery','🧘 Recovery'],['skill','🎯 Technical'],['oly','🏋️ Oly'],['bench','🏆 Benchmark'],['core','⚡ Core Finisher'],['build','✏️ Build']];
   h+=`<div style="font-size:.6rem;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--tx3);margin-bottom:6px;">Session type</div>`;
   h+=`<div class="wod-chips" style="margin-bottom:10px;">`+types.map(([id,lbl])=>`<div class="wod-chip ${_wodType===id?'on':''}" onclick="setWodType('${id}')">${lbl}</div>`).join('')+`</div>`;
+  h+=`<div style="font-size:.6rem;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--tx3);margin-bottom:6px;">Strength-day conditioning</div>`;
+  h+=`<div class="wod-chips" style="margin-bottom:10px;">`+[['dl','Deadlift'],['press','Press'],['bss','Split squat'],['pull','Pull-up']].map(([id,lbl])=>`<div class="wod-chip ${_wodType==='th_'+id?'on':''}" onclick="setWodType('th_${id}')">${lbl}</div>`).join('')+`</div>`;
   h+=`<div style="font-size:.6rem;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--tx3);margin-bottom:6px;">Modes</div>`;
   h+=`<div class="wod-chips" style="margin-bottom:12px;">
     <div class="wod-chip ${_wodTeam?'on':''}" onclick="toggleWodTeam()" title="Convert the metcon to a partner format">👥 Team</div>
@@ -2265,7 +2369,7 @@ function rSess(){
   const baseEx=tmpl?tmpl.exercises:[];
   const allEntries=[];
   baseEx.forEach((ex,oi)=>{if(!(s.removed||[]).includes(oi))allEntries.push({ex:applyScheme(ex,s),ek:ex.id+'_t'+oi});});
-  (s.added||[]).forEach(a=>{allEntries.push({ex:{id:a.id,name:a.name,s:a.s||3,r:a.r||12,type:'acc',rest:a.rest||75,_added:true,_addIdx:a._addIdx},ek:'add_'+a._addIdx});});
+  (s.added||[]).forEach(a=>{allEntries.push({ex:{id:a.id,name:a.name,s:a.s||3,r:a.r||12,type:a.type||'acc',rest:a.rest||75,_added:true,_addIdx:a._addIdx},ek:'add_'+a._addIdx});});
   if(s.exOrder?.length){const om={};s.exOrder.forEach((x,i)=>{om[x]=i;});allEntries.sort((a,b)=>(om[a.ek]??9999)-(om[b.ek]??9999));}
 
   // Init sets
@@ -2275,6 +2379,7 @@ function rSess(){
     const totalSets=hasTopSet?Math.max(1,(ex.topSet.s||1)+(ex.s||3)+adj):Math.max(1,(ex.s||3)+adj);
     let eRpe=ex.fixedRpe||(ex._added?Math.max(5,wkRpe-1):exRpeFor(wkRpe,ex.type));
     if(ex.maxRpe&&eRpe>ex.maxRpe)eRpe=ex.maxRpe;
+    if(ex.type==='plyo'||ex.type==='core')eRpe=0;
     const rmKey=RM_KEYS[ex.id];const rm=rmKey?D.rm[rmKey]||0:0;
     const topR=hasTopSet?ex.topSet.r:ex.r;
     const sw=ex.pctRm&&rm>0?Math.round(rm*ex.pctRm/100/D.round)*D.round:(rm>0&&eRpe>0&&topR>0?cWt(rm,topR,eRpe,D.round):0);
@@ -2318,13 +2423,22 @@ function rSess(){
   // Exercises
   let lastType='';
   allEntries.forEach(({ex,ek},ei)=>{
-    const label=ex.type==='pri'?'Primary':ex.type==='sec'?'Secondary':ex.type==='acc'?'Accessories':'';
+    const label=ex.type==='pri'?'Primary':ex.type==='sec'?'Secondary':ex.type==='acc'?'Accessories':ex.type==='plyo'?'Jumps & Power':ex.type==='core'?'Core Block · weak points & balance':'';
     const midGroup=ex._circ&&!(ei>0&&!allEntries[ei-1].ex._circ)&&ei>0&&allEntries[ei-1].ex._circ&&!allEntries[ei-1].ex._circ.isLast;
     if(label&&ex.type!==lastType&&ex.type!=='iso'&&!midGroup){h+=`<div class="sec">${label}</div>`;lastType=ex.type;}
     else if(ex.type==='iso'&&lastType!=='iso')lastType='iso';
     h+=mkEx(ex,ek,ei,allEntries.length,wkRpe,isDl,k);
   });
 
+  if(tmpl&&tmpl.cond&&COND_THEMES[tmpl.cond]){
+    const th=COND_THEMES[tmpl.cond];
+    const dayW=Object.keys(D.sessions).filter(x=>D.sessions[x].isWOD&&D.sessions[x].date===s.date);
+    h+=`<div class="sec">Conditioning</div><div class="cd" style="border-left:3px solid var(--pp);padding-left:15px;">
+      <div style="font-weight:700;font-size:.86rem;">${th.n}</div>
+      <div style="font-size:.7rem;color:var(--tx3);margin:4px 0 10px;line-height:1.5;">${th.d}</div>`;
+    dayW.forEach(x=>{const ws=D.sessions[x];h+=`<div class="rmrow" style="cursor:pointer;" onclick="openSess('${x}')"><span style="flex:1;font-weight:600;font-size:.82rem;color:var(--pp);">${ws.name}</span><span style="font-size:.68rem;color:var(--tx3);">${ws.completed?'✓ done':(ws.wodData&&ws.wodData.title)||'open'} ▸</span></div>`;});
+    h+=`<button class="btn bo bs bf" style="border-color:var(--pp);color:var(--pp);margin-top:${dayW.length?8:0}px;" onclick="openThemedWOD('${s.date}','${tmpl.cond}')">🔥 ${dayW.length?'Generate another':'Generate conditioning'}</button></div>`;
+  }
   if(!s.completed){
     h+=`<div style="display:flex;gap:8px;margin-top:12px;"><button class="btn bo bs" style="flex:1;" onclick="showAddExModal('${k}')">+ Add Exercise</button></div>`;
     h+=`<button class="btn bp bf" style="margin-top:10px;" onclick="completeSess('${k}')">Complete Session</button>`;
@@ -2353,6 +2467,7 @@ function mkEx(ex,ek,ei,total,wkRpe,isDl,k){
   const s=D.sessions[k];
   let eRpe=isDl?5:(ex._force?0:(ex.fixedRpe||(ex._added?Math.max(5,wkRpe-1):exRpeFor(wkRpe,ex.type))));
   if(ex.maxRpe&&eRpe>ex.maxRpe)eRpe=ex.maxRpe;
+  if(ex.type==='plyo'||ex.type==='core')eRpe=0;
   const boPct=ex.backoffPct||0;
   const hasTopSet=!!ex.topSet;
   const topSetReps=hasTopSet?ex.topSet.r:0;
@@ -2548,11 +2663,13 @@ function showAddExModal(k){
   <div style="display:flex;gap:6px;margin-bottom:14px;"><div class="fld" style="flex:1;"><label>Sets</label><input class="inp" id="cExS" type="number" value="3" style="text-align:center;"></div><div class="fld" style="flex:1;"><label>Reps</label><input class="inp" id="cExR" type="number" value="12" style="text-align:center;"></div></div>
   <button class="btn bp bf" style="margin-bottom:16px;" onclick="addCustEx('${k}')">Add Custom</button>
   <div style="font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:var(--tx3);margin-bottom:8px;">Quick Add</div>`;
-  h+=ADD_EX.map(e=>`<div class="rmrow" style="cursor:pointer;" onclick="addQEx('${k}','${e.id}',\`${e.name}\`,${e.r},${e.rest})"><span style="flex:1;font-weight:500;font-size:.88rem;">${e.name}</span><span style="font-size:.72rem;color:var(--tx3);">3×${e.r}</span></div>`).join('');
+  const _row=(e,t)=>`<div class="rmrow" style="cursor:pointer;" onclick="addQEx('${k}','${e.id}',\`${e.name}\`,${e.r},${e.rest},'${t}')"><span style="flex:1;font-weight:500;font-size:.88rem;">${e.name}</span><span style="font-size:.72rem;color:var(--tx3);">3×${e.r}</span></div>`;
+  h+=`<div style="font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:var(--ac);margin:4px 0 8px;">Core · weak points & balance</div>`+CORE_LIB.map(e=>_row(e,'core')).join('');
+  h+=`<div style="font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:var(--tx3);margin:14px 0 8px;">Strength & accessories</div>`+ADD_EX.map(e=>_row(e,'acc')).join('');
   oM(h);
 }
 function _addIdxNew(s){let i=Date.now();while((s.added||[]).some(a=>a._addIdx===i))i++;return i;}
-function addQEx(k,id,name,r,rest){const s=D.sessions[k];if(!s.added)s.added=[];s.added.push({id,name,s:3,r,rest,_addIdx:_addIdxNew(s)});sv();cM();rSess();}
+function addQEx(k,id,name,r,rest,type){const s=D.sessions[k];if(!s.added)s.added=[];s.added.push({id,name,s:3,r,rest,type:type||'acc',_addIdx:_addIdxNew(s)});sv();cM();rSess();}
 function addCustEx(k){
   const name=document.getElementById('cExN').value.trim();if(!name){toast('Enter a name');return;}
   const sets=parseInt(document.getElementById('cExS').value)||3;const r=parseInt(document.getElementById('cExR').value)||12;
@@ -2627,13 +2744,13 @@ function rSetup(){
   document.getElementById('uSel').value=D.unit;document.getElementById('rSel').value=D.round;
   const mains=[{id:'squat',n:'Back Squat'},{id:'bench',n:'Bench Press'},{id:'incline',n:'Incline Bench'},{id:'deadlift',n:'Deadlift'},{id:'ohp',n:'OHP'},{id:'frontsquat',n:'Front Squat'},{id:'pullup',n:'Pull-ups'}];
   document.getElementById('rmIn').innerHTML=mains.map(m=>`<div class="rmrow"><span style="flex:1;font-weight:600;font-size:.9rem;">${m.n}</span><input class="si" style="width:80px" type="number" value="${D.rm[m.id]||''}" placeholder="0" onchange="D.rm['${m.id}']=+this.value;sv();"><span style="font-size:.72rem;color:var(--tx3);">${D.unit}</span></div>`).join('');
-  document.getElementById('modeToggle').innerHTML=`<button class="${D.mode==='off'?'act':''}" onclick="D.mode='off';sv();rSetup();rTrain();">Off-Season</button><button class="${D.mode==='in'?'act':''}" onclick="D.mode='in';sv();rSetup();rTrain();">In-Season</button><button class="${D.mode==='ea'?'act':''}" onclick="D.mode='ea';sv();rSetup();rTrain();">Everyday Athlete</button>`;
+  document.getElementById('modeToggle').innerHTML=`<button class="${D.mode==='off'?'act':''}" onclick="D.mode='off';sv();rSetup();rTrain();">Off-Season</button><button class="${D.mode==='in'?'act':''}" onclick="D.mode='in';sv();rSetup();rTrain();">In-Season</button><button class="${D.mode==='ea'?'act':''}" onclick="D.mode='ea';sv();rSetup();rTrain();">Everyday Athlete</button><button class="${D.mode==='rb'?'act':''}" onclick="D.mode='rb';sv();rSetup();rTrain();">Rebuild</button>`;
   const _tog=D.mode==='ea'?`<div style="display:flex;gap:8px;align-items:center;margin:10px 0;"><span style="font-size:.7rem;font-weight:700;color:var(--tx2);">Sessions / week</span><span class="mode-toggle" style="display:inline-flex;width:auto;"><button class="${D.eaFreq!==4?'act':''}" onclick="D.eaFreq=3;sv();rSetup();rTrain();">3×</button><button class="${D.eaFreq===4?'act':''}" onclick="D.eaFreq=4;sv();rSetup();rTrain();">4×</button></span></div>`:'';
-  document.getElementById('modeDesc').innerHTML=_tog+(D.mode==='ea'?((D.eaFreq===4?'4-day upper/lower — hinge-led strength':'3-day rotation — squat + posterior chain / upper / full body single-leg')+'. Upper chest, shoulders, calves, plyo + hip stability, rope climb. Sessions rotate in order (NEXT UP), a missed day just waits. Top sets ride the RPE wave (7/8/9/7.5/8.5/9.5 → deload); back-offs use powerlifting %, Block 1 / Block 2 alternate each cycle.'):(D.mode==='in'?'3-day full body — more time for golf':'4-day split — maximum strength and hypertrophy'));
+  document.getElementById('modeDesc').innerHTML=_tog+(D.mode==='rb'?'4 days, one primary lift each — deadlift / strict press / Bulgarian split squat / weighted pull-up. No bilateral knee-dominant work. Each session: power opener (jumps on days 1 and 3, throws on days 2 and 4) → primary top set on the RPE wave (7/8/9/7.5/8.5/9.5 → deload) → core block for weak points and balance, run as a circuit → conditioning generated from the session screen, themed to the day’s lift. Sessions rotate in order (NEXT UP); a missed day just waits.':D.mode==='ea'?((D.eaFreq===4?'4-day upper/lower — hinge-led strength':'3-day rotation — squat + posterior chain / upper / full body single-leg')+'. Upper chest, shoulders, calves, plyo + hip stability, rope climb. Sessions rotate in order (NEXT UP), a missed day just waits. Top sets ride the RPE wave (7/8/9/7.5/8.5/9.5 → deload); back-offs use powerlifting %, Block 1 / Block 2 alternate each cycle.'):(D.mode==='in'?'3-day full body — more time for golf':'4-day split — maximum strength and hypertrophy'));
   // Template list
   const tmpls=getTemplates();
   const archived=D.archivedTemplates||[];
-  const archivedTmpls=IN_SEASON.concat(OFF_SEASON).concat(EVERYDAY_ATHLETE).concat(EVERYDAY_ATHLETE_3).concat(D.userTemplates||[]).filter(t=>archived.includes(t.id));
+  const archivedTmpls=IN_SEASON.concat(OFF_SEASON).concat(EVERYDAY_ATHLETE).concat(EVERYDAY_ATHLETE_3).concat(REBUILD).concat(D.userTemplates||[]).filter(t=>archived.includes(t.id));
 
   let tmplHtml=`<button class="btn bp bf" style="margin-bottom:14px;" onclick="createTemplateModal()">+ New Template</button>`;
 
@@ -2745,7 +2862,9 @@ function addTmplExModal(tid){
   </div>
   <button class="btn bp bf" style="margin-bottom:16px;" onclick="doAddTmplEx('${tid}')">Add</button>
   <div style="font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:var(--tx3);margin-bottom:8px;">Quick Add</div>`;
-  h+=ADD_EX.map(e=>`<div class="rmrow" style="cursor:pointer;" onclick="doAddTmplExQuick('${tid}','${e.id}',\`${e.name}\`,3,${e.r},${e.rest||120})"><span style="flex:1;font-weight:500;font-size:.88rem;">${e.name}</span><span style="font-size:.72rem;color:var(--tx3);">3×${e.r}</span></div>`).join('');
+  const _row=(e,t)=>`<div class="rmrow" style="cursor:pointer;" onclick="doAddTmplExQuick('${tid}','${e.id}',\`${e.name}\`,3,${e.r},${e.rest||120},'${t}')"><span style="flex:1;font-weight:500;font-size:.88rem;">${e.name}</span><span style="font-size:.72rem;color:var(--tx3);">3×${e.r}</span></div>`;
+  h+=`<div style="font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:var(--ac);margin:4px 0 8px;">Core · weak points & balance</div>`+CORE_LIB.map(e=>_row(e,'core')).join('');
+  h+=`<div style="font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:var(--tx3);margin:14px 0 8px;">Strength & accessories</div>`+ADD_EX.map(e=>_row(e,'acc')).join('');
   oM(h);
 }
 function doAddTmplEx(tid){
@@ -2757,9 +2876,9 @@ function doAddTmplEx(tid){
   if(!D.customTemplates[tid])D.customTemplates[tid]=JSON.parse(JSON.stringify(getTemplates().find(t=>t.id===tid).exercises));
   D.customTemplates[tid].push({id,name,s,r,type:'acc',rest});sv();editTemplate(tid);
 }
-function doAddTmplExQuick(tid,id,name,s,r,rest){
+function doAddTmplExQuick(tid,id,name,s,r,rest,type){
   if(!D.customTemplates[tid])D.customTemplates[tid]=JSON.parse(JSON.stringify(getTemplates().find(t=>t.id===tid).exercises));
-  D.customTemplates[tid].push({id,name,s,r,type:'acc',rest});sv();editTemplate(tid);
+  D.customTemplates[tid].push({id,name,s,r,type:type||'acc',rest});sv();editTemplate(tid);
 }
 
 // Custom templates are handled by findTemplate above
